@@ -1,0 +1,6 @@
+{
+  "name": "Nimbus ClawPro Admin",
+  "description": "A technical, data-dense administrative console for ClawPro infrastructure management, inspired by the NIMBUS design system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
