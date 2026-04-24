@@ -136,6 +136,189 @@ const activityItems = [
   },
 ];
 
+const metricCards = [
+  {
+    eyebrow: 'BRAND · COVERAGE',
+    title: '12 / 12',
+    unit: '入口已同步',
+    delta: 'Logo、站点名、浏览器标题均已发布',
+    icon: Sparkles,
+    visual: 'coverage',
+  },
+  {
+    eyebrow: 'QUOTA · DEFAULT',
+    title: '10',
+    unit: 'Agent / 用户',
+    delta: '每日 Tokens 未设上限，适合试运行阶段',
+    icon: Users,
+    visual: 'quota',
+  },
+  {
+    eyebrow: 'MODEL · READY',
+    title: '3',
+    unit: '模型可选',
+    delta: 'Hermes 作为默认模型，ACE 与 OpenClaw 可选',
+    icon: Brain,
+    visual: 'models',
+  },
+];
+
+const InsightVisual = ({ type }: { type: string }) => {
+  if (type === 'coverage') {
+    return (
+      <div className="mt-4 rounded-md border border-slate-100 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-black/15">
+        <div className="grid grid-cols-6 gap-2">
+          {Array.from({ length: 12 }).map((_, index) => (
+            <span
+              key={index}
+              className="h-2 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 dark:from-sky-300 dark:to-lime-300"
+            />
+          ))}
+        </div>
+        <div className="mt-3 flex justify-between text-[10px] font-bold text-slate-400 dark:text-zinc-600">
+          <span>用户端</span>
+          <span>管理端</span>
+          <span>API</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'quota') {
+    return (
+      <div className="mt-4 rounded-md border border-slate-100 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-black/15">
+        <div className="flex h-14 items-end gap-2">
+          {[40, 56, 68, 82, 62, 74, 52, 88].map((height, index) => (
+            <span key={index} className="flex-1 rounded-t-sm bg-blue-500/20 dark:bg-lime-300/18" style={{ height: `${height}%` }}>
+              <span className="block h-1 rounded-t-sm bg-blue-500 dark:bg-lime-300" />
+            </span>
+          ))}
+        </div>
+        <div className="mt-3 flex justify-between text-[10px] font-bold text-slate-400 dark:text-zinc-600">
+          <span>低用量</span>
+          <span>默认水位</span>
+          <span>高用量</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 rounded-md border border-slate-100 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-black/15">
+      <div className="flex items-center justify-between gap-3">
+        {['Hermes', 'ACE', 'OpenClaw'].map((model, index) => (
+          <div key={model} className="min-w-0 flex-1">
+            <div className="mb-2 flex items-center gap-2">
+              <span className={`h-2 w-2 rounded-full ${index === 0 ? 'bg-blue-500 dark:bg-lime-300' : 'bg-slate-300 dark:bg-zinc-700'}`} />
+              <span className="truncate text-[10px] font-black text-slate-500 dark:text-zinc-500">{model}</span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-sky-400 to-blue-500 dark:from-sky-300 dark:to-lime-300"
+                style={{ width: `${index === 0 ? 100 : index === 1 ? 72 : 58}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const MiniLineChart = ({ id, path, endY }: { id: string; path: string; endY: number }) => (
+  <svg viewBox="0 0 176 82" className="mt-3 block h-auto w-full" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-line`} x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0%" stopColor="rgb(56 189 248)" />
+        <stop offset="54%" stopColor="rgb(59 130 246)" />
+        <stop offset="100%" stopColor="rgb(190 242 100)" />
+      </linearGradient>
+      <linearGradient id={`${id}-area`} x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stopColor="rgb(59 130 246)" stopOpacity="0.18" />
+        <stop offset="100%" stopColor="rgb(59 130 246)" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+    <path d={`${path} L170 78 L6 78 Z`} fill={`url(#${id}-area)`} />
+    <path d="M6 68 H170 M6 44 H170 M6 20 H170" stroke="currentColor" className="text-slate-100 dark:text-zinc-800" strokeDasharray="3 6" strokeWidth="1" />
+    <path d={path} fill="none" stroke={`url(#${id}-line)`} strokeLinecap="round" strokeWidth="2.2" />
+    <circle cx="170" cy={endY} r="3.5" fill="rgb(190 242 100)" />
+  </svg>
+);
+
+const MetricCard = ({ metric }: { metric: (typeof metricCards)[number] }) => {
+  const Icon = metric.icon;
+
+  return (
+    <div className="relative min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white/92 p-4 dark:border-zinc-800 dark:bg-[#0c0d12]/95">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-sky-400 via-blue-500 to-lime-300 opacity-80" />
+      <div className="pointer-events-none absolute -right-20 -top-24 h-36 w-36 rounded-full bg-gradient-to-br from-sky-400/12 via-blue-500/8 to-lime-300/12 blur-2xl dark:from-lime-300/10 dark:via-sky-400/6" />
+      <div className="relative flex items-start justify-between">
+        <div>
+          <p className="text-[11px] font-black tracking-[0.18em] text-slate-400 dark:text-zinc-600">{metric.eyebrow}</p>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-[24px] font-black tracking-tight text-slate-950 dark:text-zinc-100 2xl:text-[30px]">{metric.title}</span>
+            <span className="text-[12px] font-bold text-slate-400 dark:text-zinc-600">{metric.unit}</span>
+          </div>
+          <p className="mt-1 flex items-center gap-1.5 text-[12px] font-bold text-blue-600 dark:text-lime-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            {metric.delta}
+          </p>
+        </div>
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-gradient-to-br from-sky-100 to-blue-100 text-blue-600 dark:from-lime-300/16 dark:to-sky-400/10 dark:text-lime-300">
+          <Icon size={17} />
+        </div>
+      </div>
+      <InsightVisual type={metric.visual} />
+    </div>
+  );
+};
+
+const ProductReadinessPanel = () => (
+  <div className="w-full min-w-0 rounded-lg border border-slate-200 bg-white/92 p-5 dark:border-zinc-800 dark:bg-[#0c0d12]/95">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p className="text-[15px] font-black text-slate-900 dark:text-zinc-100">基础配置就绪度</p>
+        <p className="mt-1 text-[12px] font-semibold text-slate-400 dark:text-zinc-600">品牌、配额、用户、模型四项初始化的发布状态</p>
+      </div>
+      <div className="flex items-center gap-3 text-[12px] font-bold">
+        <span className="text-blue-600 dark:text-lime-300">4 / 4 完成</span>
+        <span className="text-slate-300 dark:text-zinc-700">·</span>
+        <span className="text-slate-400 dark:text-zinc-600">prod-main</span>
+      </div>
+    </div>
+    <svg viewBox="0 0 760 188" className="mt-4 block h-auto min-h-[150px] w-full" aria-label="基础配置就绪度图">
+      <defs>
+        <linearGradient id="main-token-line" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stopColor="rgb(56 189 248)" />
+          <stop offset="48%" stopColor="rgb(59 130 246)" />
+          <stop offset="100%" stopColor="rgb(190 242 100)" />
+        </linearGradient>
+        <linearGradient id="main-token-area" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="rgb(59 130 246)" stopOpacity="0.34" />
+          <stop offset="52%" stopColor="rgb(125 211 252)" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="rgb(59 130 246)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M34 42 H724 M34 84 H724 M34 126 H724" stroke="currentColor" className="text-slate-100 dark:text-zinc-800" strokeDasharray="4 8" strokeWidth="1" />
+      {[
+        ['品牌', 34, 96],
+        ['配额', 220, 84],
+        ['用户', 406, 72],
+        ['模型', 592, 94],
+      ].map(([label, x, y], index) => (
+        <g key={label}>
+          <circle cx={x as number} cy={y as number} r="18" fill="url(#main-token-area)" stroke="url(#main-token-line)" strokeWidth="1.5" />
+          <circle cx={x as number} cy={y as number} r="4" fill={index === 3 ? 'rgb(190 242 100)' : 'rgb(59 130 246)'} />
+          <text x={(x as number) - 12} y="164" className="fill-slate-500 text-[12px] font-bold dark:fill-zinc-500">{label}</text>
+        </g>
+      ))}
+      <path d="M52 96 C118 92 150 86 202 84 S326 76 388 72 S508 80 574 94" fill="none" stroke="url(#main-token-line)" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M52 112 C120 122 165 116 218 104 S330 92 388 104 S512 118 574 110" fill="none" stroke="rgb(52 211 153)" strokeDasharray="5 7" strokeOpacity="0.55" strokeWidth="1.8" strokeLinecap="round" />
+      <text x="650" y="44" className="fill-blue-500 text-[12px] font-black dark:fill-lime-300">ready</text>
+    </svg>
+  </div>
+);
+
 const SidebarItem = ({
   icon: Icon,
   label,
@@ -148,15 +331,21 @@ const SidebarItem = ({
   <button
     className={`group flex w-full items-center justify-between rounded-md px-3 py-2 text-left transition-all ${
       active
-        ? 'bg-blue-600 text-white shadow-[0_10px_28px_rgba(37,99,235,0.18)] dark:bg-lime-300 dark:text-zinc-950 dark:shadow-[0_0_26px_rgba(190,242,100,0.18)]'
+        ? 'bg-blue-500/10 text-blue-700 ring-1 ring-blue-500/12 dark:bg-lime-300/8 dark:text-lime-200 dark:ring-lime-300/12'
         : 'text-slate-600 hover:bg-blue-50 hover:text-blue-700 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-100'
     }`}
   >
     <span className="flex min-w-0 items-center gap-3">
-      <Icon size={15} className={active ? '' : 'text-slate-400 group-hover:text-current dark:text-zinc-600'} />
+      <span
+        className={`grid h-5 w-5 place-items-center rounded ${
+          active ? 'bg-blue-500/12 text-blue-600 dark:bg-lime-300/10 dark:text-lime-300' : ''
+        }`}
+      >
+        <Icon size={15} className={active ? '' : 'text-slate-400 group-hover:text-current dark:text-zinc-600'} />
+      </span>
       <span className="truncate text-[13px] font-semibold">{label}</span>
     </span>
-    {active && <CircleDot size={13} className="shrink-0" />}
+    {active && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500 dark:bg-lime-300" />}
   </button>
 );
 
@@ -179,7 +368,7 @@ const ConsoleCard = ({
   className?: string;
 }) => (
   <section
-    className={`rounded-lg border border-slate-200 bg-white/90 shadow-[0_1px_0_rgba(15,23,42,0.03)] transition-colors dark:border-zinc-800 dark:bg-[#0d0e13]/92 ${className}`}
+    className={`rounded-lg border border-slate-200 bg-white/90 transition-colors dark:border-zinc-800 dark:bg-[#0d0e13]/92 ${className}`}
   >
     <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 dark:border-zinc-800/80">
       <div>
@@ -301,7 +490,7 @@ const Dashboard = () => {
       <aside className="flex w-[260px] shrink-0 flex-col border-r border-slate-200 bg-[#eef6ff] dark:border-zinc-800 dark:bg-[#08090d]">
         <div className="px-5 py-5">
           <div className="flex items-center gap-3">
-            <div className="grid h-9 w-9 place-items-center rounded-lg bg-white shadow-sm dark:bg-zinc-900">
+            <div className="grid h-9 w-9 place-items-center rounded-lg bg-white dark:bg-zinc-900">
               <img
                 src="https://api.dicebear.com/7.x/bottts-neutral/svg?seed=ClawPro"
                 alt="ClawPro"
@@ -352,7 +541,7 @@ const Dashboard = () => {
         <header className="relative z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white/80 px-6 backdrop-blur dark:border-zinc-800 dark:bg-[#090a10]/82">
           <div className="flex items-center gap-3 text-[12px] font-bold">
             <span className="flex items-center gap-2 text-slate-950 dark:text-zinc-100">
-              <span className="h-2 w-2 rounded-sm bg-blue-500 shadow-[0_0_14px_rgba(59,130,246,0.45)] dark:bg-lime-300 dark:shadow-[0_0_14px_rgba(190,242,100,0.45)]" />
+              <span className="h-2 w-2 rounded-sm bg-blue-500 dark:bg-lime-300" />
               CLAWPRO
             </span>
             <span className="text-slate-300 dark:text-zinc-700">/</span>
@@ -380,10 +569,12 @@ const Dashboard = () => {
           >
             <section className="mb-9">
               <p className="mb-3 text-[12px] font-black tracking-[0.18em] text-slate-400 dark:text-zinc-600">CONFIGURATION · TODAY</p>
-              <h1 className="text-[30px] font-black tracking-tight text-slate-950 dark:text-zinc-50">
-                基础信息配置
-                <span className="ml-4 font-semibold text-slate-400 dark:text-zinc-600">今天有 2 件事值得你看看。</span>
-              </h1>
+              <div className="space-y-1">
+                <h1 className="text-[30px] font-black tracking-tight text-slate-950 dark:text-zinc-50">基础信息配置</h1>
+                <p className="text-[26px] font-black tracking-tight text-slate-400 dark:text-zinc-600">
+                  今天有 <span className="text-blue-500 dark:text-lime-300">2 件事值得你看看。</span>
+                </p>
+              </div>
               <p className="mt-3 max-w-[70ch] text-[15px] leading-7 text-slate-600 dark:text-zinc-500">
                 以下为必要的初始化配置，全部完成后用户端方可正常使用；更多高级配置可随时前往对应功能页调整。
               </p>
@@ -391,12 +582,15 @@ const Dashboard = () => {
 
             <div className="grid grid-cols-12 gap-6">
               <div className="col-span-12 space-y-5 xl:col-span-8">
-                <div className="rounded-lg border border-blue-100 bg-white/90 p-4 shadow-[0_14px_45px_rgba(37,99,235,0.08)] dark:border-lime-300/15 dark:bg-[#0d0e13]/92 dark:shadow-[0_0_45px_rgba(190,242,100,0.045)]">
+                <div className="relative overflow-hidden rounded-lg border border-blue-100 bg-white/90 p-4 dark:border-lime-300/15 dark:bg-[#0d0e13]/92">
+                  <div className="pointer-events-none absolute inset-y-0 right-0 w-2/3 bg-gradient-to-l from-blue-400/36 via-sky-300/18 to-transparent dark:from-lime-300/24 dark:via-sky-300/10" />
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-sky-400 via-blue-500 to-lime-300" />
+                  <div className="pointer-events-none absolute right-4 top-4 h-5 w-1.5 rounded-full bg-blue-400 dark:bg-lime-300" />
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <Sparkles size={16} className="text-blue-500 dark:text-lime-300" />
                       <p className="text-[15px] font-black text-slate-900 dark:text-zinc-100">
-                        告诉我 prod 环境昨天账单上涨的原因
+                        检查基础配置是否已经满足用户端上线条件
                       </p>
                     </div>
                     <span className="rounded-md bg-blue-50 px-2 py-1 text-[12px] font-bold text-blue-600 dark:bg-lime-300/10 dark:text-lime-300">
@@ -404,7 +598,7 @@ const Dashboard = () => {
                     </span>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {['列出本周 CPU > 80% 的实例', '我哪些资源可以缩容', '解释当前的告警', '重启 api-gw-03'].map((item) => (
+                    {['检查品牌发布范围', '核对默认配额', '查看模型可用性', '同步企业用户'].map((item) => (
                       <button
                         key={item}
                         className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-500 transition-colors hover:border-blue-200 hover:text-blue-600 dark:border-zinc-800 dark:bg-black/20 dark:text-zinc-500 dark:hover:border-lime-300/30 dark:hover:text-lime-300"
@@ -414,6 +608,14 @@ const Dashboard = () => {
                     ))}
                   </div>
                 </div>
+
+                <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(154px,1fr))]">
+                  {metricCards.map((metric) => (
+                    <MetricCard key={metric.eyebrow} metric={metric} />
+                  ))}
+                </div>
+
+                <ProductReadinessPanel />
 
                 {setupCards.map((card) => (
                   <ConsoleCard key={card.title} title={card.title} status={card.status}>
@@ -485,19 +687,17 @@ const Dashboard = () => {
                   </div>
                 </ConsoleCard>
 
-                <div className="rounded-lg border border-slate-200 bg-white/90 p-5 dark:border-zinc-800 dark:bg-[#0d0e13]/92">
+                <div className="w-full min-w-0 rounded-lg border border-slate-200 bg-white/90 p-5 dark:border-zinc-800 dark:bg-[#0d0e13]/92">
                   <div className="mb-4 flex items-center justify-between">
                     <p className="text-[13px] font-black text-slate-500 dark:text-zinc-500">Token 监控</p>
                     <span className="text-[12px] font-black text-emerald-600 dark:text-lime-300">live</span>
                   </div>
-                  <div className="flex h-20 items-end gap-1">
-                    {[42, 55, 46, 62, 71, 58, 82, 73, 64, 76, 88, 61, 69, 92].map((height, index) => (
-                      <span
-                        key={`${height}-${index}`}
-                        className="flex-1 rounded-sm bg-blue-500/18 dark:bg-lime-300/20"
-                        style={{ height: `${height}%` }}
-                      />
-                    ))}
+                  <div className="w-full min-w-0 rounded-md border border-slate-100 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-black/15">
+                    <MiniLineChart
+                      id="side-token"
+                      path="M6 64 C20 59 29 63 42 55 C57 46 67 51 82 42 C99 31 109 39 126 30 C144 20 153 30 170 17"
+                      endY={17}
+                    />
                   </div>
                   <div className="mt-4 flex justify-between text-[11px] font-semibold text-slate-400 dark:text-zinc-600">
                     <span>过去 24 小时</span>
